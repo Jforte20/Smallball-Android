@@ -1,25 +1,21 @@
-# SmallBall Club Kit — Android WebView app
+# SmallBall Club Kit Android app
 
-This Android app opens SmallBall in a WebView and loads the latest Club Kit userscript from GitHub when the game page finishes loading. The downloaded script is cached locally; if the network fetch fails, the app injects the last cached copy.
+A minimal Android WebView wrapper for `https://play.smallball.com/`. When the game page loads, the app downloads the latest SmallBall Club Kit userscript from GitHub, caches it locally, and injects it into the page. If the download fails, it uses the last cached script.
 
-## Script source
+## Build the APK online with GitHub Actions
 
-`https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/SmallBall-Club-Kit.user.js`
+1. Extract the contents of this ZIP file.
+2. Upload the **contents** (not the ZIP itself) to the root of `Jforte20/Smallball-Android` on the `main` branch. The repository root should directly contain `settings.gradle`, `build.gradle`, `gradle.properties`, `app/`, and `.github/`.
+3. In the repository, open **Actions** and select **Build SmallBall Android APK**.
+4. Choose **Run workflow** on `main`, or let the workflow start after the push.
+5. When the run succeeds, open it and download the `SmallBall-Club-Kit-APK` artifact. Extract the artifact ZIP to get `app-debug.apk`.
 
-## Build an APK online with GitHub Actions
+## Build configuration
 
-1. Upload/extract the project files into the root of your `Smallball-Android` repository (keep the `.github/workflows/android-build.yml` path).
-2. Push the files to the repository's `main` branch, or open **Actions → Build SmallBall Android APK → Run workflow**.
-3. Wait for the workflow to finish successfully.
-4. Open the completed workflow run and download the **SmallBall-Club-Kit-APK** artifact.
-5. Extract the artifact ZIP to get `app-debug.apk`, then install it on your Android device. Android may ask you to allow installation from your browser or file manager.
-
-## Build locally
-
-Install Android Studio with Android SDK and Java 17, open this project, then run `gradle assembleDebug`. APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+The workflow installs Gradle 8.9 explicitly and runs `gradle :app:assembleDebug`. It does not invoke `./gradlew`, does not require a Gradle Wrapper, and does not create a separate dependency-submission job. It uses the basic Gradle cache provider.
 
 ## Notes
 
-- This is a debug APK produced by CI, not a Play Store release-signed build.
-- The app needs an internet connection to load the game and fetch updates.
-- The game site may change its login/session behavior or restrict WebView use; this wrapper cannot override site-side restrictions.
+- This project produces a **debug APK**, not a Play Store-signed release APK.
+- The app requires an internet connection for the game and initial script download.
+- The userscript is fetched from the URL configured in `MainActivity.kt`.

@@ -5,24 +5,42 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build debug APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Check out project
         uses: actions/checkout@v4
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK artifact
+
+      # This project intentionally uses an installed Gradle distribution rather
+      # than ./gradlew, so no Gradle Wrapper files or dependency-submission job
+      # are required. Basic caching avoids the enhanced cache backend.
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+          cache-provider: basic
+
+      - name: Build APK
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SmallBall-Club-Kit-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
